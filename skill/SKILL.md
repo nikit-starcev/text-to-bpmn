@@ -118,30 +118,39 @@ BPMN
 
 ### Шаг 1: Сохранить DSL в файл
 
-Сохрани сгенерированный DSL в файл с расширением `.bpmn`. Используй осмысленное имя:
+Сохрани сгенерированный DSL в файл с расширением `.bpmn`. Используй путь относительно директории проекта `app/`:
 ```
-/home/user/LLM/BPMN_PROJECT/examples/example.bpmn
+<project_root>/examples/<имя_диаграммы>.bpmn
 ```
 
 ### Шаг 2: Запустить dev-сервер
 
 ```bash
-cd /home/user/LLM/LLM_BPMN/bpmn-generator && npm run dev -- --host 2>&1 &
+cd <project_root>/app && npm run dev -- --host 2>&1 &
 ```
 
-Сервер запускается на `http://localhost:5173`. Проверь, что сервер не был запущен ранее — если порт занят, используй существующий.
+Сервер запускается на `http://localhost:5173`. Если порт занят — сервер уже работает, используй его.
 
 ### Шаг 3: Открыть браузер с авто-загрузкой
 
-Используй URL с параметром `?load=` и абсолютным путём к файлу:
-```
-http://localhost:5173?load=/home/user/LLM/BPMN_PROJECT/examples/example.bpmn
+Используй URL с параметром `?load=` и абсолютным путём к файлу. Выбери команду под ОС:
+
+**Linux:**
+```bash
+xdg-open "http://localhost:5173?load=<project_root>/examples/<имя>.bpmn" 2>/dev/null
 ```
 
-Для открытия браузера выполни:
+**macOS:**
 ```bash
-xdg-open "http://localhost:5173?load=/home/user/LLM/BPMN_PROJECT/examples/example.bpmn" 2>/dev/null || echo "Открой в браузере: http://localhost:5173?load=/home/user/LLM/BPMN_PROJECT/examples/example.bpmn"
+open "http://localhost:5173?load=<project_root>/examples/<имя>.bpmn"
 ```
+
+**Windows (PowerShell):**
+```powershell
+start "http://localhost:5173?load=<project_root>/examples/<имя>.bpmn"
+```
+
+Если автоматическое открытие не сработало — выведи URL для ручного открытия в браузере.
 
 Приложение автоматически загрузит DSL из файла, распарсит его и отобразит BPMN-диаграмму.
 

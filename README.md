@@ -6,11 +6,23 @@ BPMN-диаграммы из текстового DSL. Напиши описан
 
 ## Быстрый старт
 
+### Linux / macOS
+
 ```bash
 cd app
 npm install
 npm run dev -- --host &
 ```
+
+### Windows (PowerShell / cmd)
+
+```powershell
+cd app
+npm install
+start "" npm run dev -- --host
+```
+
+Или в WSL — инструкция как для Linux.
 
 Открыть в браузере:
 
@@ -20,6 +32,19 @@ npm run dev -- --host &
 | `http://localhost:5173?load=./examples/example.bpmn` | Авто-загрузка диаграммы |
 | `http://localhost:5173/viewer.html` | Просмотрщик + SVG/XML экспорт |
 | `http://localhost:5173/viewer.html?load=./examples/diagram.bpmn&name=MyProcess` | Просмотр своего BPMN |
+
+## Требования
+
+- **Node.js** ≥ 18 (проверь: `node -v`)
+- **npm** ≥ 9 (проверь: `npm -v`)
+
+Установка Node.js:
+
+| ОС | Способ |
+|----|--------|
+| **Linux** | `sudo apt install nodejs npm` (Ubuntu/Debian) или через [nvm](https://github.com/nvm-sh/nvm) |
+| **macOS** | `brew install node` или через [nvm](https://github.com/nvm-sh/nvm) |
+| **Windows** | [nodejs.org](https://nodejs.org) — скачай LTS-установщик, запусти, следуй мастеру |
 
 ## DSL-синтаксис
 
@@ -63,13 +88,16 @@ BPMN
 
 Скопируй навык:
 
+**Linux / macOS:**
 ```bash
 mkdir -p ~/.config/opencode/skills/bpmn_generator
 cp skill/SKILL.md ~/.config/opencode/skills/bpmn_generator/SKILL.md
 ```
 
+**Windows (PowerShell):**
+```powershell
+New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.config\opencode\skills\bpmn_generator"
+Copy-Item skill\SKILL.md "$env:USERPROFILE\.config\opencode\skills\bpmn_generator\SKILL.md"
+```
+
 После этого opencode сможет генерировать BPMN-диаграммы по текстовому описанию.
-
-## Лицензия
-
-MIT
