@@ -1,0 +1,35 @@
+BPMN
+  pool "Техподдержка" as support (50, 50)
+    lane "Оператор" as op
+      startEvent "Инцидент зарегистрирован" as s1 (100, 100)
+      userTask "Классифицировать" as t1 (260, 100)
+      exclusiveGateway "Тип?" as gw1 (420, 100)
+      userTask "Решить по FAQ" as t2 (580, 60)
+      userTask "Назначить инженера" as t3 (580, 150)
+      exclusiveGateway "" as gw2 (740, 100)
+      exclusiveGateway "Решено?" as gw3 (900, 100)
+      userTask "Закрыть тикет" as t4 (1060, 60)
+      endEvent "Решено" as e1 (1220, 60)
+      userTask "Эскалировать" as t5 (1060, 160)
+      endEvent "Эскалировано" as e2 (1220, 160)
+  pool "Инженер" as eng (50, 320)
+    lane "Дежурный инженер" as de
+      startEvent "Назначен" as s2 (100, 420)
+      userTask "Диагностировать" as e3 (260, 420)
+      userTask "Устранить причину" as e4 (420, 420)
+      endEvent "Исправлено" as e5 (580, 420)
+  flow s1 -> t1
+  flow t1 -> gw1
+  flow gw1 -> t2: "FAQ"
+  flow gw1 -> t3: "Инженер"
+  flow t2 -> gw2
+  flow t3 -> gw2
+  flow gw2 -> gw3
+  flow gw3 -> t4: "да"
+  flow gw3 -> t5: "нет"
+  flow t4 -> e1
+  flow t5 -> e2
+  flow s2 -> e3
+  flow e3 -> e4
+  flow e4 -> e5
+  message t3 --> s2: "Назначение"

@@ -1,0 +1,32 @@
+BPMN
+  pool "HR отдел" as hr (50, 50)
+    lane "HR-менеджер" as hrm
+      startEvent "Новый сотрудник" as s1 (100, 100)
+      userTask "Подготовить документы" as t1 (260, 100)
+      parallelGateway "" as pg1 (420, 100)
+      userTask "Оформить пропуск" as t2 (580, 50)
+      userTask "Выдать технику" as t3 (580, 120)
+      userTask "Создать учётные записи" as t4 (580, 190)
+      parallelGateway "" as pg2 (740, 100)
+      userTask "Провести инструктаж" as t5 (900, 100)
+      endEvent "Сотрудник оформлен" as e1 (1060, 100)
+  pool "Руководитель" as mgr (50, 320)
+    lane "Тимлид" as tl
+      startEvent "Заявка на найм" as s2 (100, 420)
+      userTask "Согласовать должность" as m1 (260, 420)
+      userTask "Назначить наставника" as m2 (420, 420)
+      endEvent "Готово" as e2 (580, 420)
+  flow s1 -> t1
+  flow t1 -> pg1
+  flow pg1 -> t2
+  flow pg1 -> t3
+  flow pg1 -> t4
+  flow t2 -> pg2
+  flow t3 -> pg2
+  flow t4 -> pg2
+  flow pg2 -> t5
+  flow t5 -> e1
+  flow s2 -> m1
+  flow m1 -> m2
+  flow m2 -> e2
+  message m2 --> s1: "Кандидат принят"

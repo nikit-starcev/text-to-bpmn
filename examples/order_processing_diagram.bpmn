@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" exporter="BPMN Generator" exporterVersion="1.0"><bpmn:collaboration id="Collaboration_1"><bpmn:participant id="sales" name="Отдел продаж" processRef="sales_process" />
+<bpmn:participant id="warehouse" name="Склад" processRef="warehouse_process" />
+<bpmn:messageFlow id="MessageFlow_1" sourceRef="t2" targetRef="s2" name="На отгрузку" /></bpmn:collaboration>
+<bpmn:process id="sales_process" isExecutable="false"><bpmn:lane id="mgr" name="Менеджер"><bpmn:flowNodeRef>  s1
+</bpmn:flowNodeRef><bpmn:flowNodeRef>  t1
+</bpmn:flowNodeRef><bpmn:flowNodeRef>  gw1
+</bpmn:flowNodeRef><bpmn:flowNodeRef>  t2
+</bpmn:flowNodeRef><bpmn:flowNodeRef>  t3
+</bpmn:flowNodeRef><bpmn:flowNodeRef>  gw2
+</bpmn:flowNodeRef><bpmn:flowNodeRef>  t4
+</bpmn:flowNodeRef><bpmn:flowNodeRef>  e1
+</bpmn:flowNodeRef></bpmn:lane>
+<bpmn:startEvent id="s1" name="Заказ получен" />
+<bpmn:userTask id="t1" name="Проверить наличие" />
+<bpmn:exclusiveGateway id="gw1" name="В наличии?" />
+<bpmn:userTask id="t2" name="Упаковать заказ" />
+<bpmn:userTask id="t3" name="Оформить поставку" />
+<bpmn:exclusiveGateway id="gw2" />
+<bpmn:userTask id="t4" name="Отправить клиенту" />
+<bpmn:endEvent id="e1" name="Заказ выполнен" />
+<bpmn:sequenceFlow id="SequenceFlow_1" sourceRef="s1" targetRef="t1" />
+<bpmn:sequenceFlow id="SequenceFlow_2" sourceRef="t1" targetRef="gw1" />
+<bpmn:sequenceFlow id="SequenceFlow_3" sourceRef="gw1" targetRef="t2" name="да" />
+<bpmn:sequenceFlow id="SequenceFlow_4" sourceRef="gw1" targetRef="t3" name="нет" />
+<bpmn:sequenceFlow id="SequenceFlow_5" sourceRef="t2" targetRef="gw2" />
+<bpmn:sequenceFlow id="SequenceFlow_6" sourceRef="t3" targetRef="gw2" />
+<bpmn:sequenceFlow id="SequenceFlow_7" sourceRef="gw2" targetRef="t4" />
+<bpmn:sequenceFlow id="SequenceFlow_8" sourceRef="t4" targetRef="e1" /></bpmn:process>
+<bpmn:process id="warehouse_process" isExecutable="false"><bpmn:lane id="wh" name="Кладовщик"><bpmn:flowNodeRef>  s2
+</bpmn:flowNodeRef><bpmn:flowNodeRef>  w1
+</bpmn:flowNodeRef><bpmn:flowNodeRef>  w2
+</bpmn:flowNodeRef><bpmn:flowNodeRef>  e2
+</bpmn:flowNodeRef></bpmn:lane>
+<bpmn:startEvent id="s2" name="Заявка на отгрузку" />
+<bpmn:userTask id="w1" name="Собрать товары" />
+<bpmn:userTask id="w2" name="Передать в доставку" />
+<bpmn:endEvent id="e2" name="Отгружено" />
+<bpmn:sequenceFlow id="SequenceFlow_9" sourceRef="s2" targetRef="w1" />
+<bpmn:sequenceFlow id="SequenceFlow_10" sourceRef="w1" targetRef="w2" />
+<bpmn:sequenceFlow id="SequenceFlow_11" sourceRef="w2" targetRef="e2" /></bpmn:process>
+<bpmndi:BPMNDiagram id="BPMNDiagram_1"><bpmndi:BPMNPlane bpmnElement="Collaboration_1"><bpmndi:BPMNShape id="sales_di" bpmnElement="sales" isHorizontal="true" isExpanded="true"><dc:Bounds x="50" y="50" width="1096" height="230" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="mgr_di" bpmnElement="mgr" isHorizontal="true"><dc:Bounds x="50" y="60" width="1096" height="195" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="s1_di" bpmnElement="s1" isHorizontal="true"><dc:Bounds x="100" y="100" width="36" height="36" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="t1_di" bpmnElement="t1" isHorizontal="true"><dc:Bounds x="260" y="100" width="100" height="80" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="gw1_di" bpmnElement="gw1" isHorizontal="true"><dc:Bounds x="420" y="100" width="50" height="50" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="t2_di" bpmnElement="t2" isHorizontal="true"><dc:Bounds x="580" y="60" width="100" height="80" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="t3_di" bpmnElement="t3" isHorizontal="true"><dc:Bounds x="580" y="150" width="100" height="80" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="gw2_di" bpmnElement="gw2" isHorizontal="true"><dc:Bounds x="740" y="100" width="50" height="50" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="t4_di" bpmnElement="t4" isHorizontal="true"><dc:Bounds x="900" y="100" width="100" height="80" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="e1_di" bpmnElement="e1" isHorizontal="true"><dc:Bounds x="1060" y="100" width="36" height="36" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="warehouse_di" bpmnElement="warehouse" isHorizontal="true" isExpanded="true"><dc:Bounds x="50" y="280" width="616" height="160" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="wh_di" bpmnElement="wh" isHorizontal="true"><dc:Bounds x="50" y="310" width="616" height="105" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="s2_di" bpmnElement="s2" isHorizontal="true"><dc:Bounds x="100" y="380" width="36" height="36" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="w1_di" bpmnElement="w1" isHorizontal="true"><dc:Bounds x="260" y="380" width="100" height="80" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="w2_di" bpmnElement="w2" isHorizontal="true"><dc:Bounds x="420" y="380" width="100" height="80" /></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="e2_di" bpmnElement="e2" isHorizontal="true"><dc:Bounds x="580" y="380" width="36" height="36" /></bpmndi:BPMNShape>
+<bpmndi:BPMNEdge id="SequenceFlow_1_di" bpmnElement="SequenceFlow_1"><di:waypoint x="136" y="118" />
+<di:waypoint x="260" y="140" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="SequenceFlow_2_di" bpmnElement="SequenceFlow_2"><di:waypoint x="360" y="140" />
+<di:waypoint x="420" y="125" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="SequenceFlow_3_di" bpmnElement="SequenceFlow_3"><di:waypoint x="470" y="125" />
+<di:waypoint x="580" y="100" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="SequenceFlow_4_di" bpmnElement="SequenceFlow_4"><di:waypoint x="470" y="125" />
+<di:waypoint x="580" y="190" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="SequenceFlow_5_di" bpmnElement="SequenceFlow_5"><di:waypoint x="680" y="100" />
+<di:waypoint x="740" y="125" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="SequenceFlow_6_di" bpmnElement="SequenceFlow_6"><di:waypoint x="680" y="190" />
+<di:waypoint x="740" y="125" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="SequenceFlow_7_di" bpmnElement="SequenceFlow_7"><di:waypoint x="790" y="125" />
+<di:waypoint x="900" y="140" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="SequenceFlow_8_di" bpmnElement="SequenceFlow_8"><di:waypoint x="1000" y="140" />
+<di:waypoint x="1060" y="118" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="SequenceFlow_9_di" bpmnElement="SequenceFlow_9"><di:waypoint x="136" y="398" />
+<di:waypoint x="260" y="420" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="SequenceFlow_10_di" bpmnElement="SequenceFlow_10"><di:waypoint x="360" y="420" />
+<di:waypoint x="420" y="420" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="SequenceFlow_11_di" bpmnElement="SequenceFlow_11"><di:waypoint x="520" y="420" />
+<di:waypoint x="580" y="398" /></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="MessageFlow_1_di" bpmnElement="MessageFlow_1"><di:waypoint x="580" y="100" />
+<di:waypoint x="136" y="398" /></bpmndi:BPMNEdge></bpmndi:BPMNPlane></bpmndi:BPMNDiagram></bpmn:definitions>

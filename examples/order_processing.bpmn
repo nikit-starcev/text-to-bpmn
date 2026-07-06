@@ -1,0 +1,29 @@
+BPMN
+  pool "Отдел продаж" as sales (50, 50)
+    lane "Менеджер" as mgr
+      startEvent "Заказ получен" as s1 (100, 100)
+      userTask "Проверить наличие" as t1 (260, 100)
+      exclusiveGateway "В наличии?" as gw1 (420, 100)
+      userTask "Упаковать заказ" as t2 (580, 60)
+      userTask "Оформить поставку" as t3 (580, 150)
+      exclusiveGateway "" as gw2 (740, 100)
+      userTask "Отправить клиенту" as t4 (900, 100)
+      endEvent "Заказ выполнен" as e1 (1060, 100)
+  pool "Склад" as warehouse (50, 280)
+    lane "Кладовщик" as wh
+      startEvent "Заявка на отгрузку" as s2 (100, 380)
+      userTask "Собрать товары" as w1 (260, 380)
+      userTask "Передать в доставку" as w2 (420, 380)
+      endEvent "Отгружено" as e2 (580, 380)
+  flow s1 -> t1
+  flow t1 -> gw1
+  flow gw1 -> t2: "да"
+  flow gw1 -> t3: "нет"
+  flow t2 -> gw2
+  flow t3 -> gw2
+  flow gw2 -> t4
+  flow t4 -> e1
+  flow s2 -> w1
+  flow w1 -> w2
+  flow w2 -> e2
+  message t2 --> s2: "На отгрузку"

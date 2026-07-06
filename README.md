@@ -31,7 +31,7 @@ start "" npm run dev -- --host
 | `http://localhost:5173` | Редактор DSL → BPMN |
 | `http://localhost:5173?load=./examples/example.bpmn` | Авто-загрузка диаграммы |
 | `http://localhost:5173/viewer.html` | Просмотрщик + SVG/XML экспорт |
-| `http://localhost:5173/viewer.html?load=./examples/diagram.bpmn&name=MyProcess` | Просмотр своего BPMN |
+| `http://localhost:5173/examples.html` | 3 примера с табами + Download All SVGs |
 
 ## Требования
 
