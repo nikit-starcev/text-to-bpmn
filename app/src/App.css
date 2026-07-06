@@ -1,0 +1,406 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #f5f5f5;
+  color: #333;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: #1a1a2e;
+  color: #fff;
+  flex-shrink: 0;
+  min-height: 48px;
+}
+
+.toolbar.has-errors {
+  border-bottom: 2px solid #e74c3c;
+}
+
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.toolbar-title {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toolbar-error-badge {
+  background: #e74c3c;
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 0.15s;
+}
+
+.btn-toolbar {
+  background: rgba(255,255,255,0.15);
+  color: #fff;
+}
+
+.btn-toolbar:hover {
+  background: rgba(255,255,255,0.25);
+}
+
+.btn-reset {
+  background: rgba(231,76,60,0.3);
+}
+
+.btn-reset:hover {
+  background: rgba(231,76,60,0.5);
+}
+
+.ortho-toggle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.1);
+  cursor: pointer;
+  font-size: 12px;
+  color: #ccc;
+  user-select: none;
+  transition: background 0.15s;
+}
+
+.ortho-toggle:hover {
+  background: rgba(255,255,255,0.2);
+}
+
+.ortho-toggle input:checked + span {
+  color: #2ecc71;
+  font-weight: 600;
+}
+
+.ortho-toggle input {
+  accent-color: #2ecc71;
+}
+
+.file-dialog-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 200;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 80px;
+}
+
+.file-dialog {
+  background: #fff;
+  border-radius: 8px;
+  padding: 20px 24px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  min-width: 420px;
+  max-width: 520px;
+}
+
+.file-dialog h4 {
+  margin-bottom: 6px;
+  font-size: 15px;
+  color: #333;
+}
+
+.file-dialog-hint {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 12px;
+}
+
+.file-dialog-row {
+  display: flex;
+  gap: 8px;
+}
+
+.file-dialog-input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: monospace;
+  outline: none;
+}
+
+.file-dialog-input:focus {
+  border-color: #3498db;
+  box-shadow: 0 0 0 2px rgba(52,152,219,0.2);
+}
+
+.file-dialog-error {
+  color: #e74c3c;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.file-dialog-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 12px;
+  color: #999;
+}
+
+.btn-generate {
+  background: #2ecc71;
+  color: #fff;
+  padding: 10px 20px;
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+.btn-generate:hover {
+  background: #27ae60;
+}
+
+.btn-help {
+  background: #3498db;
+  color: #fff;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.main-content {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.left-panel {
+  width: 440px;
+  min-width: 300px;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #ddd;
+  background: #fff;
+}
+
+.right-panel {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.text-editor {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.editor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.editor-header h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #555;
+}
+
+.editor-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.example-select {
+  padding: 4px 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 12px;
+  background: #fff;
+}
+
+.editor-textarea {
+  flex: 1;
+  min-height: 200px;
+  font-family: 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  resize: none;
+  outline: none;
+  background: #fafbfc;
+  color: #24292e;
+  tab-size: 2;
+}
+
+.editor-textarea:focus {
+  border-color: #3498db;
+  box-shadow: 0 0 0 2px rgba(52,152,219,0.2);
+}
+
+.syntax-help {
+  background: #f0f7ff;
+  border: 1px solid #b8d8f0;
+  border-radius: 6px;
+  padding: 10px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  max-height: 250px;
+  overflow-y: auto;
+}
+
+.syntax-help h4 {
+  margin-bottom: 6px;
+  color: #2980b9;
+}
+
+.syntax-help table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 8px;
+}
+
+.syntax-help th, .syntax-help td {
+  padding: 2px 6px;
+  text-align: left;
+  border-bottom: 1px solid #d0e4f5;
+}
+
+.syntax-help code {
+  background: #e8f0fe;
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-size: 11px;
+}
+
+.errors-panel {
+  background: #fdf2f2;
+  border-top: 1px solid #f5c6cb;
+  padding: 10px;
+  font-size: 12px;
+  max-height: 120px;
+  overflow-y: auto;
+}
+
+.errors-panel h4 {
+  color: #c0392b;
+  margin-bottom: 4px;
+}
+
+.errors-panel ul {
+  padding-left: 16px;
+}
+
+.errors-panel li {
+  color: #721c24;
+  margin-bottom: 2px;
+}
+
+.bpmn-modeler {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.modeler-container {
+  width: 100%;
+  height: 100%;
+}
+
+.modeler-error {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #e74c3c;
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 6px;
+  z-index: 100;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #999;
+  text-align: center;
+  padding: 40px;
+}
+
+.empty-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+  opacity: 0.4;
+}
+
+.empty-state h2 {
+  font-size: 20px;
+  color: #666;
+  margin-bottom: 8px;
+}
+
+.empty-state p {
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.empty-state .hint {
+  font-size: 12px;
+  color: #aaa;
+  font-style: italic;
+  margin-top: 8px;
+}
+
+.modeler-container .djs-palette {
+  left: 10px;
+  top: 10px;
+}
+
+.modeler-container .bjs-powered-by {
+  display: none;
+}

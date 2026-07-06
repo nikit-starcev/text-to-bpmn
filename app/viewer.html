@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>BPMN Diagram Viewer</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#f5f5f5;display:flex;flex-direction:column;height:100vh}
+#toolbar{display:flex;align-items:center;gap:10px;padding:8px 16px;background:#1a1a2e;color:#fff;min-height:48px;flex-shrink:0}
+#toolbar h1{font-size:15px;font-weight:600;margin-right:auto}
+#toolbar button{padding:6px 14px;border:none;border-radius:4px;cursor:pointer;font-size:13px;font-weight:500;background:rgba(255,255,255,0.15);color:#fff}
+#toolbar button:hover{background:rgba(255,255,255,0.25)}
+.svg-btn{background:#2ecc71!important}
+.svg-btn:hover{background:#27ae60!important}
+.xml-btn{background:#3498db!important}
+.xml-btn:hover{background:#2980b9!important}
+#status{font-size:12px;color:#aaa;padding:2px 8px;background:rgba(0,0,0,0.3);border-radius:4px}
+#canvas{flex:1;overflow:hidden}
+#error{position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#e74c3c;color:#fff;padding:8px 16px;border-radius:6px;font-size:13px;display:none;z-index:100}
+.djs-palette{left:10px;top:10px}
+.bjs-powered-by{display:none}
+</style>
+</head>
+<body>
+<div id="toolbar">
+  <h1 id="title">BPMN Diagram</h1>
+  <span id="status">Loading...</span>
+  <button class="xml-btn" onclick="doExport('xml')">Export XML</button>
+  <button class="svg-btn" onclick="doExport('svg')">Export SVG</button>
+</div>
+<div id="canvas"></div>
+<div id="error"></div>
+
+<script src="https://unpkg.com/bpmn-js@18/dist/bpmn-modeler.development.js"></script>
+<script>
+(function(){
+var s=document.getElementById('status');
+var err=document.getElementById('error');
+var title=document.getElementById('title');
+var modeler, diagramName;
+
+var params=new URLSearchParams(location.search);
+var xmlPath=params.get('xml')||'/api/load?path='+encodeURIComponent(
+  params.get('load')||'./examples/diagram.bpmn'
+);
+diagramName=params.get('name')||'diagram';
+title.textContent=diagramName;
+
+function showError(msg){err.textContent=msg;err.style.display='block';s.textContent='ERROR';console.error(msg)}
+
+s.textContent='Loading BPMN XML...';
+fetch(xmlPath)
+  .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()})
+  .then(function(xml){
+    s.textContent='Creating modeler... ('+xml.length+' bytes)';
+    try{modeler=new BpmnJS({container:'#canvas'})}
+    catch(e){showError('Modeler: '+e.message);return}
+    s.textContent='Importing...';
+    modeler.importXML(xml).then(function(r){
+      var w=r.warnings?r.warnings.length:0;
+      s.textContent='Ready'+(w?' (warnings: '+w+')':'');
+      modeler.get('canvas').zoom('fit-viewport','auto');
+    }).catch(function(e){showError('Import: '+e.message)});
+  })
+  .catch(function(e){showError('Fetch: '+e.message)});
+
+function doExport(type){
+  if(!modeler){showError('Diagram not loaded');return}
+  if(type==='svg'){
+    modeler.saveSVG().then(function(r){
+      download(r.svg,diagramName+'.svg','image/svg+xml');
+      s.textContent='SVG exported';
+    }).catch(function(e){showError('SVG: '+e.message)});
+  }else{
+    modeler.saveXML({format:true}).then(function(r){
+      download(r.xml,diagramName+'.bpmn','application/xml');
+      s.textContent='XML exported';
+    }).catch(function(e){showError('XML: '+e.message)});
+  }
+}
+
+function download(content,filename,mime){
+  var b=new Blob([content],{type:mime});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(b);
+  a.download=filename;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+}
+
+window.doExport=doExport;
+})();
+</script>
+</body>
+</html>

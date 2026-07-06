@@ -1,0 +1,141 @@
+BPMN
+  pool "Руководитель района" as pool1 (50, 50)
+    lane "Формирование расписания" as lane1a
+      startEvent "Начало" as s1 (150, 130)
+      userTask "Открыть реестр автомобилей и сотрудников" as t1 (310, 130)
+      userTask "Сформировать расписание" as t2 (470, 130)
+      exclusiveGateway "Тип расписания?" as gw1 (630, 130)
+      userTask "Состав пешей группы" as t3 (790, 80)
+      userTask "Состав экипажа (авто, водитель)" as t4 (790, 190)
+      exclusiveGateway "" as gw2 (950, 130)
+      userTask "Указать период и комментарий" as t5 (1110, 130)
+      userTask "Сохранить расписание" as t6 (1270, 130)
+    lane "Создание маршрута" as lane1b
+      userTask "Открыть страницу маршрутов с картой" as t7 (150, 300)
+      userTask "Создать маршрут" as t8 (310, 300)
+      userTask "Ввести наименование" as t9 (470, 300)
+      exclusiveGateway "Тип маршрута?" as gw3 (630, 300)
+      userTask "Выбрать тип «Пеший»" as t10 (790, 250)
+      userTask "Выбрать тип «Экипаж»" as t11 (790, 360)
+      exclusiveGateway "" as gw4 (950, 300)
+      subProcess "Настроить маршрут (точки, задания, зоны, радиус)" as sub1 (1110, 300)
+      userTask "Назначить экипаж на маршрут" as t12 (1430, 300)
+      userTask "Указать период действия и сохранить" as t13 (1590, 300)
+    lane "Путевой лист" as lane1c
+      userTask "Выбрать активный маршрут в реестре" as t14 (150, 470)
+      userTask "Сформировать путевой лист" as t15 (310, 470)
+      userTask "Выгрузить в PDF для печати" as t16 (470, 470)
+      endEvent "Путевой лист готов" as e1 (630, 470)
+  pool "Модуль автоматического мониторинга" as pool2 (50, 640)
+    lane "Автоматический процесс" as lane2
+      startEvent "Старт мониторинга" as s2 (150, 770)
+      parallelGateway "" as pg1 (310, 770)
+      receiveTask "Получить геоданные (планшеты)" as rt1 (470, 730)
+      receiveTask "Получить геоданные от АСУ ОДС (ЕГТС)" as rt2 (470, 820)
+      parallelGateway "" as pg2 (630, 770)
+      serviceTask "Отфильтровать разовые выбросы GPS" as st1 (790, 770)
+      serviceTask "Анализ положения относительно маршрута" as st2 (950, 770)
+      exclusiveGateway "Событие зафиксировано?" as gw5 (1110, 770)
+      endEvent "Нет отклонений" as e2 (1110, 940)
+      serviceTask "Фиксация пересечения границы" as st3 (1270, 660)
+      serviceTask "Фиксация превышения длительности" as st4 (1270, 730)
+      serviceTask "Фиксация стоянки вне зоны" as st5 (1270, 800)
+      serviceTask "Фиксация возврата на маршрут" as st6 (1270, 870)
+      serviceTask "Фиксация отклонения от маршрута" as st7 (1270, 940)
+      exclusiveGateway "" as gw6 (1430, 770)
+      serviceTask "Отобразить событие на карте" as st8 (1590, 770)
+      serviceTask "Записать событие в карточку маршрута" as st9 (1750, 770)
+      sendTask "Отправить уведомление в дежурную службу" as send1 (1910, 770)
+      endEvent "Событие обработано" as e3 (2070, 770)
+  pool "Дежурная служба" as pool3 (50, 1210)
+    lane "Дежурный" as lane3
+      startEvent "Получено уведомление" as s3 (150, 1340)
+      userTask "Просмотреть отклонение на карте" as d1 (330, 1340)
+      userTask "Просмотреть карточку маршрута" as d2 (510, 1340)
+      exclusiveGateway "Требуется видео?" as gw7 (690, 1340)
+      sendTask "Запросить видео с камер " as d3 (870, 1340)
+      exclusiveGateway "" as gw8 (1050, 1340)
+      userTask "Оценить ситуацию" as d4 (1230, 1340)
+      exclusiveGateway "Требуется реагирование?" as gw9 (1410, 1340)
+      userTask "Принять меры" as d5 (1590, 1320)
+      userTask "Продолжить наблюдение" as d6 (1590, 1400)
+      exclusiveGateway "" as gw10 (1770, 1340)
+      endEvent "Завершено" as e4 (1950, 1340)
+  pool "Аналитика и отчётность" as pool4 (50, 1720)
+    lane "Аналитик / Руководитель округа" as lane4
+      startEvent "Данные о маршрутах получены" as s4 (150, 1850)
+      userTask "Построить отчёты в BI" as a1 (330, 1850)
+      endEvent "Отчёты готовы" as e5 (510, 1850)
+      startEvent "Запрос истории" as s5 (150, 2000)
+      userTask "Просмотреть историю отклонений" as a2 (330, 2000)
+      endEvent "Просмотр завершён" as e6 (510, 2000)
+  dataObject "Система: координаты планшетов и регистраторов" as ext_gps (100, 680)
+  dataObject "АСУ ОДС: геоданные ЕГТС" as ext_ods (100, 870)
+  dataStore "ЕЦХД: видеозаписи" as ds_video (100, 1430)
+  dataObject "Данные о маршрутах в BI" as data_bi (100, 1870)
+  flow s1 -> t1
+  flow t1 -> t2
+  flow t2 -> gw1
+  flow gw1 -> t3: "Пеший"
+  flow gw1 -> t4: "Экипаж"
+  flow t3 -> gw2
+  flow t4 -> gw2
+  flow gw2 -> t5
+  flow t5 -> t6
+  flow t6 -> t7
+  flow t7 -> t8
+  flow t8 -> t9
+  flow t9 -> gw3
+  flow gw3 -> t10: "Пеший"
+  flow gw3 -> t11: "Экипаж"
+  flow t10 -> gw4
+  flow t11 -> gw4
+  flow gw4 -> sub1
+  flow sub1 -> t12
+  flow t12 -> t13
+  flow t13 -> t14
+  flow t14 -> t15
+  flow t15 -> t16
+  flow t16 -> e1
+  flow s2 -> pg1
+  flow pg1 -> rt1
+  flow pg1 -> rt2
+  flow rt1 -> pg2
+  flow rt2 -> pg2
+  flow pg2 -> st1
+  flow st1 -> st2
+  flow st2 -> gw5
+  flow gw5 -> e2: "Нет"
+  flow gw5 -> st3: "Пересечение границы"
+  flow gw5 -> st4: "Превышение длительности"
+  flow gw5 -> st5: "Стоянка вне зоны"
+  flow gw5 -> st6: "Возврат на маршрут"
+  flow gw5 -> st7: "Отклонение от маршрута"
+  flow st3 -> gw6
+  flow st4 -> gw6
+  flow st5 -> gw6
+  flow st6 -> gw6
+  flow st7 -> gw6
+  flow gw6 -> st8
+  flow st8 -> st9
+  flow st9 -> send1
+  flow send1 -> e3
+  flow s3 -> d1
+  flow d1 -> d2
+  flow d2 -> gw7
+  flow gw7 -> d3: "Да"
+  flow gw7 -> gw8: "Нет"
+  flow d3 -> gw8
+  flow gw8 -> d4
+  flow d4 -> gw9
+  flow gw9 -> d5: "Да"
+  flow gw9 -> d6: "Нет"
+  flow d5 -> gw10
+  flow d6 -> gw10
+  flow gw10 -> e4
+  flow s4 -> a1
+  flow a1 -> e5
+  flow s5 -> a2
+  flow a2 -> e6
+  message send1 --> s3: "Уведомление о событии"
+  message st9 --> s4: "Данные о маршрутах"
