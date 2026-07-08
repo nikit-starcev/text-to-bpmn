@@ -12,10 +12,11 @@ export default function App() {
   const [bpmnXml, setBpmnXml] = useState(null);
   const [errors, setErrors] = useState([]);
   const [lastGeneratedXml, setLastGeneratedXml] = useState(null);
-  const [orthogonal, setOrthogonal] = useState(false);
+  const [orthogonal, setOrthogonal] = useState(true);
+  const [numbering, setNumbering] = useState(false);
   const [autoLoaded, setAutoLoaded] = useState(false);
   const modelerRef = useRef(null);
-  const prevOrthoRef = useRef(orthogonal);
+  const prevOptsRef = useRef({ orthogonal, numbering });
 
   const doGenerate = useCallback((text) => {
     const parsed = parse(text);
@@ -27,7 +28,7 @@ export default function App() {
     }
 
     const laidOut = applyAutoLayout(parsed);
-    const { xml, errors: genErrors } = generateBpmnXml(laidOut, { orthogonal });
+    const { xml, errors: genErrors } = generateBpmnXml(laidOut, { orthogonal, numbering });
 
     if (genErrors.length > 0) {
       setErrors(prev => [...prev, ...genErrors]);
@@ -35,7 +36,7 @@ export default function App() {
 
     setLastGeneratedXml(xml);
     setBpmnXml(xml);
-  }, [orthogonal]);
+  }, [orthogonal, numbering]);
 
   const handleGenerate = useCallback(() => {
     doGenerate(dslText);
@@ -62,11 +63,12 @@ export default function App() {
   }, [autoLoaded, doGenerate]);
 
   useEffect(() => {
-    if (prevOrthoRef.current !== orthogonal && bpmnXml) {
-      prevOrthoRef.current = orthogonal;
+    const prev = prevOptsRef.current;
+    if ((prev.orthogonal !== orthogonal || prev.numbering !== numbering) && bpmnXml) {
+      prevOptsRef.current = { orthogonal, numbering };
       handleGenerate();
     }
-  }, [orthogonal, bpmnXml, handleGenerate]);
+  }, [orthogonal, numbering, bpmnXml, handleGenerate]);
 
   const handleExportXml = useCallback(async () => {
     if (modelerRef.current) {
@@ -136,6 +138,8 @@ export default function App() {
         onFileLoaded={handleFileLoaded}
         orthogonal={orthogonal}
         onToggleOrthogonal={() => setOrthogonal(o => !o)}
+        numbering={numbering}
+        onToggleNumbering={() => setNumbering(n => !n)}
         parserErrors={errors}
       />
       <div className="main-content">

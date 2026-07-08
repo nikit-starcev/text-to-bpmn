@@ -266,11 +266,26 @@ export function parse(text) {
  * Auto-layout: assign positions to elements that don't have them.
  * Simple left-to-right within each lane, with lane stacking.
  */
+const ELEMENT_DIMS = {
+  startEvent: [36, 36], endEvent: [36, 36],
+  intermediateCatchEvent: [36, 36], intermediateThrowEvent: [36, 36],
+  boundaryEvent: [36, 36],
+  task: [100, 80], userTask: [100, 80], serviceTask: [100, 80],
+  sendTask: [100, 80], receiveTask: [100, 80],
+  scriptTask: [100, 80], manualTask: [100, 80], businessRuleTask: [100, 80],
+  subProcess: [300, 200], callActivity: [100, 80],
+  exclusiveGateway: [50, 50], inclusiveGateway: [50, 50], parallelGateway: [50, 50],
+  eventBasedGateway: [50, 50], complexGateway: [50, 50],
+};
+
+function elemW(type) { return (ELEMENT_DIMS[type] || [100, 80])[0]; }
+
 export function applyAutoLayout(parsed) {
   const LANE_HEIGHT = 140;
-  const ELEM_SPACING = 180;
+  const ELEM_GAP = 60;
   const POOL_HEADER = 50;
   const LANE_START_X = 100;
+  const POOL_GAP = 40;
   let globalY = 100;
 
   for (const pool of parsed.pools) {
@@ -284,7 +299,7 @@ export function applyAutoLayout(parsed) {
         if (element.x === null || element.y === null) {
           element.x = elemX;
           element.y = laneY + 30;
-          elemX += ELEM_SPACING;
+          elemX += elemW(element.type) + ELEM_GAP;
         }
       }
 
@@ -298,7 +313,7 @@ export function applyAutoLayout(parsed) {
     const lastLane = pool.lanes[pool.lanes.length - 1];
     const poolBottom = lastLane ? (lastLane.y || laneY) + 100 : (pool.y || globalY) + 200;
 
-    globalY = poolBottom + 40;
+    globalY = poolBottom + POOL_GAP;
   }
 
   for (const obj of parsed.dataObjects) {

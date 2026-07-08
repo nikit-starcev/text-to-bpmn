@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { loadFromPath, loadFromFile } from '../utils/api';
 
-export default function Toolbar({ onExportXml, onExportSvg, onReset, onCopyXml, orthogonal, onToggleOrthogonal, onFileLoaded, parserErrors }) {
+export default function Toolbar({ onExportXml, onExportSvg, onReset, onCopyXml, orthogonal, onToggleOrthogonal, numbering, onToggleNumbering, onFileLoaded, parserErrors }) {
   const [copied, setCopied] = useState(false);
   const [showFileDialog, setShowFileDialog] = useState(false);
   const [filePath, setFilePath] = useState('');
@@ -53,6 +53,10 @@ export default function Toolbar({ onExportXml, onExportSvg, onReset, onCopyXml, 
               {parserErrors.length} error{parserErrors.length > 1 ? 's' : ''}
             </span>
           )}
+          <label className="ortho-toggle" title="Element numbering">
+            <input type="checkbox" checked={numbering} onChange={onToggleNumbering} />
+            <span>Num</span>
+          </label>
           <label className="ortho-toggle" title="90-degree orthogonal edge routing">
             <input type="checkbox" checked={orthogonal} onChange={onToggleOrthogonal} />
             <span>Ortho</span>

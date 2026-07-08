@@ -42,10 +42,11 @@ const DIMS = {
 function getDims(type) { return DIMS[type] || [100, 80]; }
 
 export function generateBpmnXml(parsed, options = {}) {
-  const { orthogonal = false } = options;
+  const { orthogonal = false, numbering = false } = options;
   const errors = [];
   const allById = {};
   const positions = {};
+  let elementCounter = 0;
 
   for (const el of parsed.elements) allById[el.id] = { ...el, type: el.type };
   for (const o of parsed.dataObjects) allById[o.id] = { ...o, type: 'dataObjectReference' };
@@ -69,7 +70,7 @@ export function generateBpmnXml(parsed, options = {}) {
   // --- HELPER: compute pool/lane boundaries ---
   const PADDING = 50;
   const HEADER = 30;
-  const MIN_LANE_H = 80;
+  const MIN_LANE_H = 100;
 
   for (const pool of parsed.pools) {
     // Per-lane y ranges
@@ -82,6 +83,7 @@ export function generateBpmnXml(parsed, options = {}) {
         if (ey + h > bot) bot = ey + h;
       }
       if (!isFinite(top)) { top = (pool.y || 100) + HEADER; bot = top + MIN_LANE_H; }
+      if (bot - top < MIN_LANE_H) bot = top + MIN_LANE_H;
       return { top, bot };
     });
 
@@ -97,7 +99,7 @@ export function generateBpmnXml(parsed, options = {}) {
         if (laneRanges[i].top < currentY) currentY = laneRanges[i].top;
       }
       laneRanges[i].laneY = currentY;
-      currentY += Math.max(laneRanges[i].bot - laneRanges[i].top, MIN_LANE_H) + PADDING / 2;
+      currentY += Math.max(laneRanges[i].bot - laneRanges[i].top, MIN_LANE_H) + PADDING;
     }
 
     const py = (pool.y != null ? pool.y : (laneRanges[0]?.laneY || 80) - HEADER);
@@ -162,7 +164,9 @@ export function generateBpmnXml(parsed, options = {}) {
       for (const el of lane.elements) {
         poolElementIds.add(el.id);
         const attrs = { id: el.id };
-        if (el.label) attrs.name = el.label;
+        if (el.label) {
+          attrs.name = numbering ? `${++elementCounter}. ${el.label}` : el.label;
+        }
         if (el.type === 'boundaryEvent' && el.attachedTo) attrs.attachedToRef = el.attachedTo;
         poolSemantic.push(tag(el.type, attrs, '', 'bpmn'));
 
@@ -225,7 +229,8 @@ export function generateBpmnXml(parsed, options = {}) {
   // --- STANDALONE ELEMENTS ---
   const standalone = [];
   for (const o of parsed.dataObjects) {
-    standalone.push(tag('dataObjectReference', { id: o.id, name: o.label, dataObjectRef: o.id }, '', 'bpmn'));
+    const doName = numbering ? `${++elementCounter}. ${o.label}` : o.label;
+    standalone.push(tag('dataObjectReference', { id: o.id, name: doName, dataObjectRef: o.id }, '', 'bpmn'));
     const ex = o.x != null ? o.x : 100 + parsed.dataObjects.indexOf(o) * 180;
     const ey = o.y != null ? o.y : 500;
     positions[o.id] = { x: ex, y: ey, w: 36, h: 50 };
@@ -233,7 +238,8 @@ export function generateBpmnXml(parsed, options = {}) {
       tag('Bounds', { x: ex, y: ey, width: 36, height: 50 }, '', 'dc'), 'bpmndi'));
   }
   for (const o of parsed.dataStores) {
-    standalone.push(tag('dataStoreReference', { id: o.id, name: o.label }, '', 'bpmn'));
+    const dsName = numbering ? `${++elementCounter}. ${o.label}` : o.label;
+    standalone.push(tag('dataStoreReference', { id: o.id, name: dsName }, '', 'bpmn'));
     const ex = o.x != null ? o.x : 100 + parsed.dataStores.indexOf(o) * 180;
     const ey = o.y != null ? o.y : 600;
     positions[o.id] = { x: ex, y: ey, w: 50, h: 50 };
@@ -289,6 +295,23 @@ export function generateBpmnXml(parsed, options = {}) {
   return { xml, errors };
 }
 
+function sideCenter(x, y, w, h, tx, ty) {
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  const dx = tx - cx;
+  const dy = ty - cy;
+  const ax = Math.abs(dx);
+  const ay = Math.abs(dy);
+  if (ax * h > ay * w) {
+    return dx > 0
+      ? [Math.round(x + w), Math.round(cy)]
+      : [Math.round(x), Math.round(cy)];
+  }
+  return dy > 0
+    ? [Math.round(cx), Math.round(y + h)]
+    : [Math.round(cx), Math.round(y)];
+}
+
 function makeEdge(edgeId, srcId, tgtId, positions, orthogonal) {
   const src = positions[srcId];
   const tgt = positions[tgtId];
@@ -305,68 +328,46 @@ function makeEdge(edgeId, srcId, tgtId, positions, orthogonal) {
   let waypoints = [];
 
   if (!orthogonal) {
-    // Straight routing (2 waypoints)
-    let x1, y1, x2, y2;
-    if (tgtCx > srcCx + src.w / 2) {
-      x1 = src.x + src.w; y1 = srcCy;
-      x2 = tgt.x; y2 = tgtCy;
-    } else if (tgtCx < srcCx - src.w / 2) {
-      x1 = src.x; y1 = srcCy;
-      x2 = tgt.x + tgt.w; y2 = tgtCy;
-    } else if (tgtCy > srcCy) {
-      x1 = srcCx; y1 = src.y + src.h;
-      x2 = tgtCx; y2 = tgt.y;
-    } else {
-      x1 = srcCx; y1 = src.y;
-      x2 = tgtCx; y2 = tgt.y + tgt.h;
-    }
+    const [x1, y1] = sideCenter(src.x, src.y, src.w, src.h, tgtCx, tgtCy);
+    const [x2, y2] = sideCenter(tgt.x, tgt.y, tgt.w, tgt.h, srcCx, srcCy);
     waypoints = [[x1, y1], [x2, y2]];
-
   } else {
-    // Orthogonal routing (90° bends, 3-4 waypoints)
     const srcRight = src.x + src.w;
     const srcBottom = src.y + src.h;
     const tgtRight = tgt.x + tgt.w;
     const tgtBottom = tgt.y + tgt.h;
 
     const yOverlap = src.y < tgtBottom && srcBottom > tgt.y;
+    const xOverlap = src.x < tgtRight && srcRight > tgt.x;
 
     if (tgt.x > srcRight && yOverlap) {
-      // Target directly to the right, same row → straight horizontal
-      const y = Math.max(src.y, tgt.y) + Math.min(src.h, tgt.h) / 2;
-      waypoints = [[srcRight, Math.round(y)], [tgt.x, Math.round(y)]];
+      const y = Math.round((tgtCy + srcCy) / 2);
+      waypoints = [[srcRight, y], [tgt.x, y]];
     } else if (tgtRight < src.x && yOverlap) {
-      // Target directly to the left, same row → straight horizontal
-      const y = Math.max(src.y, tgt.y) + Math.min(src.h, tgt.h) / 2;
-      waypoints = [[src.x, Math.round(y)], [tgtRight, Math.round(y)]];
-    } else if (tgt.y > srcBottom && src.x < tgtRight && srcRight > tgt.x) {
-      // Target directly below, same column → straight vertical
-      const x = Math.max(src.x, tgt.x) + Math.min(src.w, tgt.w) / 2;
-      waypoints = [[Math.round(x), srcBottom], [Math.round(x), tgt.y]];
-    } else if (tgtBottom < src.y && src.x < tgtRight && srcRight > tgt.x) {
-      // Target directly above, same column → straight vertical
-      const x = Math.max(src.x, tgt.x) + Math.min(src.w, tgt.w) / 2;
-      waypoints = [[Math.round(x), src.y], [Math.round(x), tgtBottom]];
+      const y = Math.round((tgtCy + srcCy) / 2);
+      waypoints = [[src.x, y], [tgtRight, y]];
+    } else if (tgt.y > srcBottom && xOverlap) {
+      const x = Math.round((tgtCx + srcCx) / 2);
+      waypoints = [[x, srcBottom], [x, tgt.y]];
+    } else if (tgtBottom < src.y && xOverlap) {
+      const x = Math.round((tgtCx + srcCx) / 2);
+      waypoints = [[x, src.y], [x, tgtBottom]];
     } else if (tgt.x >= srcRight) {
-      // Target to the right, different row → exit right, go to gap middle, turn, enter left
       const exitY = Math.round(srcCy);
       const enterY = Math.round(tgtCy);
       const gapMid = Math.round((srcRight + tgt.x) / 2);
       waypoints = [[srcRight, exitY], [gapMid, exitY], [gapMid, enterY], [tgt.x, enterY]];
     } else if (tgtRight <= src.x) {
-      // Target to the left, different row → exit left, go to gap middle, turn, enter right
       const exitY = Math.round(srcCy);
       const enterY = Math.round(tgtCy);
       const gapMid = Math.round((src.x + tgtRight) / 2);
       waypoints = [[src.x, exitY], [gapMid, exitY], [gapMid, enterY], [tgtRight, enterY]];
     } else if (tgt.y >= srcBottom) {
-      // Target below, different column → exit bottom, go to gap middle, turn, enter top
       const exitX = Math.round(srcCx);
       const enterX = Math.round(tgtCx);
       const gapMid = Math.round((srcBottom + tgt.y) / 2);
       waypoints = [[exitX, srcBottom], [exitX, gapMid], [enterX, gapMid], [enterX, tgt.y]];
     } else {
-      // Target above, different column → exit top, go to gap middle, turn, enter bottom
       const exitX = Math.round(srcCx);
       const enterX = Math.round(tgtCx);
       const gapMid = Math.round((src.y + tgtBottom) / 2);
