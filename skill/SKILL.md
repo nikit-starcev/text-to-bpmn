@@ -2,6 +2,65 @@
 
 Этот навык генерирует описание BPMN-процесса на DSL-языке, готовое для визуализации в BPMN Generator.
 
+## Требования к окружению
+
+Перед генерацией убедись, что проект установлен. Если нет — выполни установку:
+
+### Linux (Ubuntu/Debian)
+```bash
+# Установка Node.js
+sudo apt update && sudo apt install -y nodejs npm
+
+# Клонирование и установка зависимостей
+git clone https://github.com/nikit-starcev/text-to-bpmn.git /home/user/LLM/text-to-bpmn
+cd /home/user/LLM/text-to-bpmn/app
+npm install
+
+# Установка навыка
+mkdir -p ~/.config/opencode/skills/bpmn_generator
+cp ../skill/SKILL.md ~/.config/opencode/skills/bpmn_generator/SKILL.md
+```
+
+### macOS
+```bash
+# Установка Node.js (через brew или nvm)
+brew install node
+
+# Клонирование и установка зависимостей
+git clone https://github.com/nikit-starcev/text-to-bpmn.git ~/text-to-bpmn
+cd ~/text-to-bpmn/app
+npm install
+
+# Установка навыка
+mkdir -p ~/.config/opencode/skills/bpmn_generator
+cp ../skill/SKILL.md ~/.config/opencode/skills/bpmn_generator/SKILL.md
+```
+
+### Windows (PowerShell)
+```powershell
+# Установка Node.js: скачай с https://nodejs.org (LTS), запусти установщик
+
+# Клонирование и установка зависимостей
+git clone https://github.com/nikit-starcev/text-to-bpmn.git $env:USERPROFILE\text-to-bpmn
+cd $env:USERPROFILE\text-to-bpmn\app
+npm install
+
+# Установка навыка
+New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.config\opencode\skills\bpmn_generator"
+Copy-Item ..\skill\SKILL.md "$env:USERPROFILE\.config\opencode\skills\bpmn_generator\SKILL.md"
+```
+
+### Проверка установки
+```bash
+node -v   # должно быть >= 18
+npm -v    # должно быть >= 9
+```
+
+Проект должен находиться в известном пути. После установки можно запускать сервер:
+```bash
+cd <project_root>/app && npm run dev -- --host &
+```
+
 ## Когда использовать
 
 Используй когда пользователь просит:
