@@ -65,6 +65,7 @@ export function generateBpmnXml(parsed, options = {}) {
   const semantic = [];
   const shapes = [];
   const edges = [];
+  const edgeInfos = [];
   const processDefs = [];
 
   // --- HELPER: compute pool/lane boundaries ---
@@ -186,7 +187,7 @@ export function generateBpmnXml(parsed, options = {}) {
         const attrs = { id: f.id, sourceRef: f.source, targetRef: f.target };
         if (f.condition) attrs.name = f.condition;
         poolSemantic.push(tag('sequenceFlow', attrs, '', 'bpmn'));
-        edges.push(makeEdge(f.id, f.source, f.target, positions, orthogonal));
+        edgeInfos.push({ id: f.id, source: f.source, target: f.target });
       }
     }
 
@@ -205,7 +206,7 @@ export function generateBpmnXml(parsed, options = {}) {
       const attrs = { id: f.id, sourceRef: f.source, targetRef: f.target };
       if (f.label) attrs.name = f.label;
       msgFlowXmls.push(tag('messageFlow', attrs, '', 'bpmn'));
-      edges.push(makeEdge(f.id, f.source, f.target, positions, orthogonal));
+      edgeInfos.push({ id: f.id, source: f.source, target: f.target });
     }
 
     const crossPool = parsed.flows.filter(f => {
@@ -216,7 +217,7 @@ export function generateBpmnXml(parsed, options = {}) {
       const attrs = { id: f.id, sourceRef: f.source, targetRef: f.target };
       if (f.condition) attrs.name = f.condition;
       msgFlowXmls.push(tag('sequenceFlow', attrs, '', 'bpmn'));
-      edges.push(makeEdge(f.id, f.source, f.target, positions, orthogonal));
+      edgeInfos.push({ id: f.id, source: f.source, target: f.target });
     }
 
     planeRef = 'Collaboration_1';
@@ -256,7 +257,7 @@ export function generateBpmnXml(parsed, options = {}) {
     if (o.associatedWith) {
       const assocId = o.id + '_assoc';
       standalone.push(tag('association', { id: assocId, sourceRef: o.id, targetRef: o.associatedWith }, '', 'bpmn'));
-      edges.push(makeEdge(assocId, o.id, o.associatedWith, positions, orthogonal));
+      edgeInfos.push({ id: assocId, source: o.id, target: o.associatedWith });
     }
   }
   // Standalone flows
@@ -266,7 +267,7 @@ export function generateBpmnXml(parsed, options = {}) {
       const attrs = { id: f.id, sourceRef: f.source, targetRef: f.target };
       if (f.condition) attrs.name = f.condition;
       standalone.push(tag('sequenceFlow', attrs, '', 'bpmn'));
-      edges.push(makeEdge(f.id, f.source, f.target, positions, orthogonal));
+      edgeInfos.push({ id: f.id, source: f.source, target: f.target });
     }
   }
   if (standalone.length > 0) {
@@ -277,6 +278,12 @@ export function generateBpmnXml(parsed, options = {}) {
   }
 
   // --- DIAGRAM ---
+  const edgeOffsets = computeOffsets(edgeInfos, positions);
+  for (const ei of edgeInfos) {
+    const off = edgeOffsets[ei.id] || {};
+    edges.push(makeEdge(ei.id, ei.source, ei.target, positions, orthogonal, off.srcOffset, off.tgtOffset));
+  }
+
   const plane = tag('BPMNPlane', { bpmnElement: planeRef },
     shapes.join('\n') + '\n' + edges.join('\n'), 'bpmndi');
 
@@ -298,24 +305,66 @@ export function generateBpmnXml(parsed, options = {}) {
   return { xml, errors };
 }
 
-function sideCenter(x, y, w, h, tx, ty) {
+function sideCenter(x, y, w, h, tx, ty, offset) {
   const cx = x + w / 2;
   const cy = y + h / 2;
   const dx = tx - cx;
   const dy = ty - cy;
   const ax = Math.abs(dx);
   const ay = Math.abs(dy);
+  offset = offset || 0;
   if (ax * h > ay * w) {
     return dx > 0
-      ? [Math.round(x + w), Math.round(cy)]
-      : [Math.round(x), Math.round(cy)];
+      ? [Math.round(x + w), Math.round(cy + offset)]
+      : [Math.round(x), Math.round(cy + offset)];
   }
   return dy > 0
-    ? [Math.round(cx), Math.round(y + h)]
-    : [Math.round(cx), Math.round(y)];
+    ? [Math.round(cx + offset), Math.round(y + h)]
+    : [Math.round(cx + offset), Math.round(y)];
 }
 
-function makeEdge(edgeId, srcId, tgtId, positions, orthogonal) {
+function computeOffsets(flows, posMap) {
+  const outEdges = {};
+  const inEdges = {};
+  for (const f of flows) {
+    (outEdges[f.source] = outEdges[f.source] || []).push(f);
+    (inEdges[f.target] = inEdges[f.target] || []).push(f);
+  }
+  const offsets = {};
+  for (const [id, list] of Object.entries(outEdges)) {
+    const pos = posMap[id];
+    if (!pos) continue;
+    list.sort((a, b) => {
+      const pa = posMap[a.target];
+      const pb = posMap[b.target];
+      return (pa ? pa.y + pa.h / 2 : 0) - (pb ? pb.y + pb.h / 2 : 0);
+    });
+    const spacing = 12;
+    const count = list.length;
+    list.forEach((f, i) => {
+      offsets[f.id] = offsets[f.id] || {};
+      offsets[f.id].srcOffset = (i - (count - 1) / 2) * spacing;
+    });
+  }
+  for (const [id, list] of Object.entries(inEdges)) {
+    const pos = posMap[id];
+    if (!pos) continue;
+    list.sort((a, b) => {
+      const pa = posMap[a.source];
+      const pb = posMap[b.source];
+      return (pa ? pa.y + pa.h / 2 : 0) - (pb ? pb.y + pb.h / 2 : 0);
+    });
+    const spacing = 12;
+    const count = list.length;
+    list.forEach((f, i) => {
+      offsets[f.id] = offsets[f.id] || {};
+      offsets[f.id].tgtOffset = (i - (count - 1) / 2) * spacing;
+    });
+  }
+  return offsets;
+}
+
+function makeEdge(edgeId, srcId, tgtId, positions, orthogonal, srcOffset, tgtOffset) {
   const src = positions[srcId];
   const tgt = positions[tgtId];
   if (!src || !tgt) {
@@ -323,16 +372,18 @@ function makeEdge(edgeId, srcId, tgtId, positions, orthogonal) {
       tag('waypoint', { x: 0, y: 0 }, '', 'di') + '\n' + tag('waypoint', { x: 100, y: 100 }, '', 'di'), 'bpmndi');
   }
 
+  srcOffset = srcOffset || 0;
+  tgtOffset = tgtOffset || 0;
   const srcCx = src.x + src.w / 2;
-  const srcCy = src.y + src.h / 2;
+  const srcCy = src.y + src.h / 2 + srcOffset;
   const tgtCx = tgt.x + tgt.w / 2;
-  const tgtCy = tgt.y + tgt.h / 2;
+  const tgtCy = tgt.y + tgt.h / 2 + tgtOffset;
 
   let waypoints = [];
 
   if (!orthogonal) {
-    const [x1, y1] = sideCenter(src.x, src.y, src.w, src.h, tgtCx, tgtCy);
-    const [x2, y2] = sideCenter(tgt.x, tgt.y, tgt.w, tgt.h, srcCx, srcCy);
+    const [x1, y1] = sideCenter(src.x, src.y, src.w, src.h, tgtCx, tgtCy, srcOffset);
+    const [x2, y2] = sideCenter(tgt.x, tgt.y, tgt.w, tgt.h, srcCx, srcCy, tgtOffset);
     waypoints = [[x1, y1], [x2, y2]];
   } else {
     const srcRight = src.x + src.w;
