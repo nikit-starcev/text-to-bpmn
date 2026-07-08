@@ -15,30 +15,30 @@ const DIMS = {
 function getDims(type) { return DIMS[type] || [100, 80]; }
 
 const STYLES = {
-  startEvent: 'ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;',
-  endEvent: 'ellipse;whiteSpace=wrap;html=1;fillColor=#000000;strokeColor=#000000;fontColor=#FFFFFF;',
-  intermediateCatchEvent: 'ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;dashed=1;',
-  intermediateThrowEvent: 'ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;',
-  boundaryEvent: 'ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;dashed=1;',
-  task: 'rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;',
-  userTask: 'rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;',
-  serviceTask: 'rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;',
-  sendTask: 'rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;',
-  receiveTask: 'rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;',
-  scriptTask: 'rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;',
-  manualTask: 'rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666;',
-  businessRuleTask: 'rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1E88E5;',
-  subProcess: 'whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;',
-  callActivity: 'rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;dashed=1;',
-  exclusiveGateway: 'rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;',
-  inclusiveGateway: 'rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;',
-  parallelGateway: 'rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;',
-  eventBasedGateway: 'rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;',
-  complexGateway: 'rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#000000;',
-  dataObjectReference: 'shape=note;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;',
-  dataStoreReference: 'shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;',
-  textAnnotation: 'shape=note;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;align=left;',
-  group: 'group;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#000000;dashed=1;',
+  startEvent: 'shape=bpmn;bpmn=startEvent;whiteSpace=wrap;html=1;',
+  endEvent: 'shape=bpmn;bpmn=endEvent;whiteSpace=wrap;html=1;',
+  intermediateCatchEvent: 'shape=bpmn;bpmn=intermediateCatchEvent;whiteSpace=wrap;html=1;',
+  intermediateThrowEvent: 'shape=bpmn;bpmn=intermediateThrowEvent;whiteSpace=wrap;html=1;',
+  boundaryEvent: 'shape=bpmn;bpmn=boundaryEvent;whiteSpace=wrap;html=1;',
+  task: 'shape=bpmn;bpmn=task;whiteSpace=wrap;html=1;',
+  userTask: 'shape=bpmn;bpmn=userTask;whiteSpace=wrap;html=1;',
+  serviceTask: 'shape=bpmn;bpmn=serviceTask;whiteSpace=wrap;html=1;',
+  sendTask: 'shape=bpmn;bpmn=sendTask;whiteSpace=wrap;html=1;',
+  receiveTask: 'shape=bpmn;bpmn=receiveTask;whiteSpace=wrap;html=1;',
+  scriptTask: 'shape=bpmn;bpmn=scriptTask;whiteSpace=wrap;html=1;',
+  manualTask: 'shape=bpmn;bpmn=manualTask;whiteSpace=wrap;html=1;',
+  businessRuleTask: 'shape=bpmn;bpmn=businessRuleTask;whiteSpace=wrap;html=1;',
+  subProcess: 'shape=bpmn;bpmn=subProcess;whiteSpace=wrap;html=1;',
+  callActivity: 'shape=bpmn;bpmn=callActivity;whiteSpace=wrap;html=1;',
+  exclusiveGateway: 'shape=bpmn;bpmn=exclusiveGateway;whiteSpace=wrap;html=1;',
+  inclusiveGateway: 'shape=bpmn;bpmn=inclusiveGateway;whiteSpace=wrap;html=1;',
+  parallelGateway: 'shape=bpmn;bpmn=parallelGateway;whiteSpace=wrap;html=1;',
+  eventBasedGateway: 'shape=bpmn;bpmn=eventBasedGateway;whiteSpace=wrap;html=1;',
+  complexGateway: 'shape=bpmn;bpmn=complexGateway;whiteSpace=wrap;html=1;',
+  dataObjectReference: 'shape=bpmn;bpmn=dataObject;whiteSpace=wrap;html=1;',
+  dataStoreReference: 'shape=bpmn;bpmn=dataStore;whiteSpace=wrap;html=1;',
+  textAnnotation: 'shape=bpmn;bpmn=textAnnotation;whiteSpace=wrap;html=1;',
+  group: 'shape=bpmn;bpmn=group;whiteSpace=wrap;html=1;',
 };
 
 function xmlEscape(str) {
@@ -141,7 +141,7 @@ export function generateDrawio(parsed, options = {}) {
 
   for (const f of parsed.flows) {
     const label = f.condition ? xmlEscape(f.condition) : '';
-    cells.push(`<mxCell id="${nextCellId()}" value="${label}" style="endArrow=classic;html=1;rounded=0;fontSize=11;" edge="1" parent="1">`);
+    cells.push(`<mxCell id="${nextCellId()}" value="${label}" style="edgeStyle=orthogonalEdgeStyle;endArrow=classic;html=1;rounded=0;fontSize=11;" edge="1" parent="1">`);
     cells.push(`<mxGeometry width="50" height="50" relative="1" as="geometry">`);
     cells.push(`<mxPoint x="${(posMap[f.source]?.x || 0) + (posMap[f.source]?.w || 100)}" y="${(posMap[f.source]?.y || 0) + (posMap[f.source]?.h || 80) / 2}" as="sourcePoint" />`);
     cells.push(`<mxPoint x="${posMap[f.target]?.x || 0}" y="${(posMap[f.target]?.y || 0) + (posMap[f.target]?.h || 80) / 2}" as="targetPoint" />`);
@@ -151,7 +151,7 @@ export function generateDrawio(parsed, options = {}) {
 
   for (const f of parsed.messageFlows) {
     const label = f.label ? xmlEscape(f.label) : '';
-    cells.push(`<mxCell id="${nextCellId()}" value="${label}" style="endArrow=open;dashed=1;html=1;rounded=0;fontSize=11;dashPattern=8;strokeColor=#001EBC;" edge="1" parent="1">`);
+    cells.push(`<mxCell id="${nextCellId()}" value="${label}" style="edgeStyle=orthogonalEdgeStyle;endArrow=open;dashed=1;html=1;rounded=0;fontSize=11;dashPattern=8;strokeColor=#001EBC;" edge="1" parent="1">`);
     cells.push(`<mxGeometry width="50" height="50" relative="1" as="geometry">`);
     cells.push(`<mxPoint x="${(posMap[f.source]?.x || 0) + (posMap[f.source]?.w || 100)}" y="${(posMap[f.source]?.y || 0) + (posMap[f.source]?.h || 80) / 2}" as="sourcePoint" />`);
     cells.push(`<mxPoint x="${posMap[f.target]?.x || 0}" y="${(posMap[f.target]?.y || 0) + (posMap[f.target]?.h || 80) / 2}" as="targetPoint" />`);
