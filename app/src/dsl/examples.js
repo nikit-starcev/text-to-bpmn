@@ -1,4 +1,5 @@
 export const EXAMPLE_SIMPLE = `BPMN
+name "Simple Order"
   pool "Order Processing" as orderPool (50, 50)
     lane "Customer" as customerLane
       startEvent "Order Received" as startOrder (100, 180)
@@ -22,6 +23,7 @@ export const EXAMPLE_SIMPLE = `BPMN
   flow confirmTask -> endComplete`;
 
 export const EXAMPLE_FULL = `BPMN
+name "Invoice Processing"
   pool "Invoice Processing" as invoicePool (50, 50)
     lane "Accounts Payable" as apLane
       startEvent "Invoice Received" as startInv (100, 180)
@@ -62,6 +64,7 @@ export const EXAMPLE_FULL = `BPMN
   textAnnotation "Invoices under 1000\\nare auto-approved" as noteAuto (1300, 180) associatedWith autoTask`;
 
 export const EXAMPLE_GATEWAYS = `BPMN
+name "Gateway Examples"
   pool "Gateway Examples" as gwPool (50, 50)
     lane "Process" as procLane
       startEvent "Start" as startGw (100, 180)

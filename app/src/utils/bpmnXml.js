@@ -284,14 +284,16 @@ export function generateBpmnXml(parsed, options = {}) {
 
   const inner = semantic.join('\n') + '\n' + processDefs.join('\n') + '\n' + diagram;
 
+  const defAttrs = {
+    'xmlns:xsi': NS.xsi, 'xmlns:bpmn': NS.bpmn, 'xmlns:bpmndi': NS.bpmndi,
+    'xmlns:dc': NS.dc, 'xmlns:di': NS.di,
+    'xsi:schemaLocation': 'http://www.omg.org/spec/BPMN/20100524/MODEL http://www.omg.org/spec/BPMN/20100524/BPMN20.xsd',
+    id: 'Definitions_1', targetNamespace: 'http://www.omg.org/spec/BPMN/20100524/MODEL',
+    exporter: 'BPMN Generator', exporterVersion: '1.0',
+  };
+  if (parsed.name) defAttrs.name = parsed.name;
   const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
-    tag('definitions', {
-      'xmlns:xsi': NS.xsi, 'xmlns:bpmn': NS.bpmn, 'xmlns:bpmndi': NS.bpmndi,
-      'xmlns:dc': NS.dc, 'xmlns:di': NS.di,
-      'xsi:schemaLocation': 'http://www.omg.org/spec/BPMN/20100524/MODEL http://www.omg.org/spec/BPMN/20100524/BPMN20.xsd',
-      id: 'Definitions_1', targetNamespace: 'http://www.omg.org/spec/BPMN/20100524/MODEL',
-      exporter: 'BPMN Generator', exporterVersion: '1.0',
-    }, inner, 'bpmn');
+    tag('definitions', defAttrs, inner, 'bpmn');
 
   return { xml, errors };
 }

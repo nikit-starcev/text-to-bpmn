@@ -49,6 +49,7 @@ const TEXT_ANNOTATION_RE = /^\s*textAnnotation\s+"([^"]*)"(?:\s+as\s+(\w+))?(?:\
 const GROUP_RE = /^\s*group\s+"([^"]*)"(?:\s+as\s+(\w+))?(?:\s*\(\s*(-?\d+)\s*,\s*(-?\d+)\s*\))?\s*$/;
 
 const HEADER_RE = /^\s*BPMN\s*$/;
+const NAME_RE = /^\s*name\s+"([^"]+)"\s*$/;
 
 function autoId(prefix, counter) {
   return `${prefix}_${counter}`;
@@ -62,6 +63,7 @@ function getIndent(line) {
 export function parse(text) {
   const lines = text.split('\n');
   const result = {
+    name: '',
     pools: [],
     lanes: [],
     elements: [],
@@ -97,6 +99,12 @@ export function parse(text) {
 
     if (!trimmed || trimmed.startsWith('//') || trimmed.startsWith('#')) continue;
     if (HEADER_RE.test(line)) continue;
+
+    const nameMatch = line.match(NAME_RE);
+    if (nameMatch) {
+      result.name = nameMatch[1];
+      continue;
+    }
 
     const indent = getIndent(line);
 

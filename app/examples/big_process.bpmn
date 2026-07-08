@@ -1,0 +1,85 @@
+BPMN
+name "Разработка продукта"
+  pool "Заказчик" as customer (50, 50)
+    lane "Менеджер" as mgr
+      startEvent "Потребность выявлена" as s1 (150, 130)
+      userTask "Сформировать ТЗ" as t1 (350, 130)
+      userTask "Согласовать бюджет" as t2 (550, 130)
+      exclusiveGateway "Бюджет одобрен?" as gw1 (750, 130)
+      userTask "Подписать договор" as t3 (950, 80)
+      userTask "Пересмотреть бюджет" as t4 (950, 200)
+      exclusiveGateway "" as gw2 (1150, 130)
+      userTask "Передать в производство" as t5 (1350, 130)
+      endEvent "Заказ размещён" as e1 (1550, 130)
+  pool "Руководство" as exec (50, 350)
+    lane "Финдиректор" as fin
+      startEvent "Запрос получен" as s2 (150, 430)
+      userTask "Проверить бюджет" as e2 (350, 430)
+      exclusiveGateway "Решение?" as gw3 (550, 430)
+      userTask "Утвердить" as e3 (750, 380)
+      userTask "Отклонить" as e4 (750, 480)
+      endEvent "Решение принято" as e5 (950, 430)
+  pool "Разработка" as dev (50, 650)
+    lane "Архитектор" as arch
+      startEvent "Задача получена" as s3 (150, 730)
+      userTask "Спроектировать архитектуру" as d1 (350, 730)
+      exclusiveGateway "Сложность?" as gw4 (550, 730)
+      userTask "Разбить на спринты" as d2 (750, 680)
+      userTask "Заменить архитектуру" as d3 (750, 800)
+    lane "Разработчик" as devl
+      userTask "Реализовать функционал" as d4 (950, 730)
+      userTask "Написать тесты" as d5 (1150, 730)
+    lane "QA" as qa
+      userTask "Провести код-ревью" as d6 (950, 850)
+      exclusiveGateway "Ревью пройдено?" as gw5 (1150, 850)
+      userTask "Исправить замечания" as d7 (950, 950)
+      endEvent "Релиз" as e6 (1350, 730)
+      endEvent "Отправлено на доработку" as e7 (1350, 850)
+  pool "Заказчик" as customer2 (50, 1100)
+    lane "Проджект-менеджер" as pm
+      startEvent "Релиз получен" as s4 (150, 1180)
+      userTask "Провести приёмку" as p1 (350, 1180)
+      exclusiveGateway "Принято?" as gw6 (550, 1180)
+      userTask "Подписать акт" as p2 (750, 1130)
+      userTask "Отправить на доработку" as p3 (750, 1250)
+      endEvent "Проект завершён" as e8 (950, 1180)
+  flow s1 -> t1
+  flow t1 -> t2
+  flow t2 -> gw1
+  flow gw1 -> t3: "да"
+  flow gw1 -> t4: "нет"
+  flow t3 -> gw2
+  flow t4 -> gw2
+  flow gw2 -> t5
+  flow t5 -> e1
+  flow s2 -> e2
+  flow e2 -> gw3
+  flow gw3 -> e3: "утвердить"
+  flow gw3 -> e4: "отклонить"
+  flow e3 -> e5
+  flow e4 -> e5
+  flow s3 -> d1
+  flow d1 -> gw4
+  flow gw4 -> d2: "низкая/средняя"
+  flow gw4 -> d3: "высокая"
+  flow d2 -> d4
+  flow d3 -> d4
+  flow d4 -> d6
+  flow d4 -> d5
+  flow d5 -> d6
+  flow d6 -> gw5
+  flow gw5 -> d4: "нет"
+  flow gw5 -> e6: "да"
+  flow d6 -> d7
+  flow d7 -> gw5
+  flow s4 -> p1
+  flow p1 -> gw6
+  flow gw6 -> p2: "да"
+  flow gw6 -> p3: "нет"
+  flow p2 -> e8
+  flow p3 -> s3
+  message t5 --> s3: "ТЗ + договор"
+  message e5 --> t2: "Бюджет утверждён"
+  message e5 --> t4: "Бюджет отклонён"
+  message e6 --> p1: "Релиз готов"
+  message e7 --> p1: "На доработке"

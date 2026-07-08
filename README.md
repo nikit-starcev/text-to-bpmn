@@ -58,6 +58,7 @@ start "" npm run dev -- --host
 
 ```
 BPMN
+name "Название диаграммы"
   pool "Отдел продаж" as sales (50, 50)
     lane "Менеджер" as mgr
       startEvent "Заказ получен" as s1 (150, 130)
@@ -87,6 +88,7 @@ BPMN
 │   ├── index.html      # Точка входа приложения
 │   ├── viewer.html     # Автономный просмотрщик
 │   ├── examples.html   # 3 демо-примера с табами
+│   ├── cli.js          # CLI для экспорта BPMN 2.0 XML без браузера
 │   └── src/            # DSL-парсер, генератор XML, UI
 ├── examples/
 │   ├── example.bpmn    # Пример DSL
@@ -111,3 +113,15 @@ Copy-Item skill\SKILL.md "$env:USERPROFILE\.config\opencode\skills\bpmn_generato
 ```
 
 После этого opencode сможет генерировать BPMN-диаграммы по текстовому описанию.
+
+## CLI-экспорт (без браузера)
+
+```bash
+cd app
+node cli.js examples/диаграмма.bpmn output.xml --ortho --num
+node cli.js examples/диаграмма.bpmn                   # вывод в stdout
+```
+
+Параметры:
+- `--ortho` — ортогональные линии
+- `--num` — нумерация элементов
