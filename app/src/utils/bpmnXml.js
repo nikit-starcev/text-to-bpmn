@@ -288,7 +288,8 @@ export function generateBpmnXml(parsed, options = {}) {
     tag('definitions', {
       'xmlns:xsi': NS.xsi, 'xmlns:bpmn': NS.bpmn, 'xmlns:bpmndi': NS.bpmndi,
       'xmlns:dc': NS.dc, 'xmlns:di': NS.di,
-      id: 'Definitions_1', targetNamespace: 'http://bpmn.io/schema/bpmn',
+      'xsi:schemaLocation': 'http://www.omg.org/spec/BPMN/20100524/MODEL http://www.omg.org/spec/BPMN/20100524/BPMN20.xsd',
+      id: 'Definitions_1', targetNamespace: 'http://www.omg.org/spec/BPMN/20100524/MODEL',
       exporter: 'BPMN Generator', exporterVersion: '1.0',
     }, inner, 'bpmn');
 
