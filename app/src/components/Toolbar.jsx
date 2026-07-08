@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { loadFromPath, loadFromFile } from '../utils/api';
 
-export default function Toolbar({ onExportXml, onExportSvg, onExportDrawio, onReset, onCopyXml, orthogonal, onToggleOrthogonal, numbering, onToggleNumbering, onFileLoaded, parserErrors }) {
+export default function Toolbar({ onExportXml, onExportSvg, onReset, onCopyXml, orthogonal, onToggleOrthogonal, numbering, onToggleNumbering, onFileLoaded, parserErrors }) {
   const [copied, setCopied] = useState(false);
   const [showFileDialog, setShowFileDialog] = useState(false);
   const [filePath, setFilePath] = useState('');
@@ -79,9 +79,6 @@ export default function Toolbar({ onExportXml, onExportSvg, onExportDrawio, onRe
           </button>
           <button className="btn btn-toolbar" onClick={onExportSvg}>
             Export SVG
-          </button>
-          <button className="btn btn-toolbar" onClick={onExportDrawio}>
-            Export .drawio
           </button>
           <button className="btn btn-toolbar" onClick={handleCopyXml}>
             {copied ? 'Copied!' : 'Copy XML'}

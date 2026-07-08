@@ -4,7 +4,6 @@ import TextEditor from './components/TextEditor';
 import Toolbar from './components/Toolbar';
 import { parse, applyAutoLayout } from './dsl/parser';
 import { generateBpmnXml } from './utils/bpmnXml';
-import { generateDrawio } from './utils/drawioXml';
 import { DEFAULT_EXAMPLE } from './dsl/examples';
 import './App.css';
 
@@ -115,13 +114,6 @@ export default function App() {
     }
   }, [lastGeneratedXml]);
 
-  const handleExportDrawio = useCallback(() => {
-    const parsed = parse(dslText);
-    const laidOut = applyAutoLayout(parsed);
-    const drawio = generateDrawio(laidOut, { numbering });
-    downloadFile(drawio, 'diagram.drawio', 'application/xml');
-  }, [dslText, numbering]);
-
   const handleReset = useCallback(() => {
     setDslText(DEFAULT_EXAMPLE);
     setBpmnXml(null);
@@ -141,7 +133,6 @@ export default function App() {
       <Toolbar
         onExportXml={handleExportXml}
         onExportSvg={handleExportSvg}
-        onExportDrawio={handleExportDrawio}
         onReset={handleReset}
         onCopyXml={handleCopyXml}
         onFileLoaded={handleFileLoaded}
